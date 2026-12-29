@@ -1,0 +1,1133 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>QR-CMMS Pro v2 — Hệ thống Quản lý Hồ sơ & Bảo trì Thiết bị bằng mã QR</title>
+  <link rel="icon" type="image/svg+xml" href="assets/img/logo.svg" />
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <!-- Bootstrap 5.3 CSS -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <!-- Bootstrap Icons -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet" />
+  <!-- Custom Styles -->
+  <link rel="stylesheet" href="assets/css/style.css" />
+  <link rel="stylesheet" href="assets/css/print.css" media="print" />
+</head>
+<body>
+  <div id="loginScreen" class="login-screen">
+    <div class="login-card">
+      <div class="text-center mb-4">
+        <img src="assets/img/logo.svg" alt="Logo QR-CMMS" width="62" height="62" class="mb-3">
+        <h1 class="h4 fw-bold mb-1">Đăng nhập hệ thống</h1>
+        <p class="text-muted small mb-0">Quản lý hồ sơ và bảo trì thiết bị bằng mã QR</p>
+      </div>
+      <form id="loginForm">
+        <div class="mb-3">
+          <label for="loginUsername" class="form-label fw-semibold">Tên đăng nhập</label>
+          <input id="loginUsername" class="form-control form-control-lg" type="text" placeholder="Nhập tên đăng nhập" autocomplete="username" required>
+        </div>
+        <div class="mb-3">
+          <label for="loginPassword" class="form-label fw-semibold">Mật khẩu</label>
+          <input id="loginPassword" class="form-control form-control-lg" type="password" placeholder="Nhập mật khẩu" autocomplete="current-password" required>
+        </div>
+        <div id="loginError" class="alert alert-danger py-2 small d-none" role="alert"></div>
+        <button class="btn btn-primary btn-lg w-100" type="submit"><i class="bi bi-box-arrow-in-right me-2"></i>Đăng nhập</button>
+      </form>
+      <div class="login-demo mt-4">
+        <div class="small fw-bold mb-2"><i class="bi bi-info-circle me-1"></i>Tài khoản dùng thử</div>
+        <div class="small">Admin: <code>admin</code> / <code>admin123</code></div>
+        <div class="small">Kỹ thuật viên: <code>ktv_an</code> / <code>ktv123</code></div>
+        <div class="text-muted mt-2" style="font-size:.72rem">Tài khoản minh họa cho bản chạy thử HTML.</div>
+      </div>
+    </div>
+  </div>
+
+  <div id="sidebarOverlay" class="sidebar-overlay"></div>
+
+  <div id="wrapper">
+    <!-- ==================== SIDEBAR ==================== -->
+    <aside id="sidebar">
+      <div class="d-flex align-items-center gap-2 px-2 pb-3 mb-2 border-bottom border-secondary border-opacity-25">
+        <img src="assets/img/logo.svg" alt="Logo" width="38" height="38" class="rounded-3 flex-shrink-0" />
+        <div class="brand-text overflow-hidden">
+          <div class="fw-bold text-white lh-sm" style="font-size:0.96rem;">QR-CMMS <span class="badge bg-info text-dark" style="font-size:0.62rem;">PRO</span></div>
+          <small class="text-secondary d-block text-truncate" style="font-size:0.72rem;" id="sidebarOrgSub">Quản lý bảo trì v2</small>
+        </div>
+      </div>
+
+      <nav class="nav flex-column flex-grow-1" id="sidebarNav">
+        <div class="sidebar-section-title">Điều hành</div>
+        <a href="#dashboard" class="nav-link active" data-section="dashboard">
+          <i class="bi bi-grid-1x2-fill"></i><span class="sidebar-label">Tổng quan</span>
+        </a>
+        <a href="#workorders" class="nav-link" data-section="workorders">
+          <i class="bi bi-kanban-fill"></i><span class="sidebar-label">Phiếu công việc</span>
+          <span class="badge bg-danger nav-badge" id="badgeOpenWO">0</span>
+        </a>
+        <a href="#calendar" class="nav-link" data-section="calendar">
+          <i class="bi bi-calendar3"></i><span class="sidebar-label">Lịch bảo trì</span>
+        </a>
+
+        <div class="sidebar-section-title">Tài sản & QR</div>
+        <a href="#devices" class="nav-link" data-section="devices">
+          <i class="bi bi-pc-display-horizontal"></i><span class="sidebar-label">Hồ sơ thiết bị</span>
+          <span class="badge bg-primary nav-badge" id="badgeTotalDev">0</span>
+        </a>
+        <a href="#qr" class="nav-link" data-section="qr">
+          <i class="bi bi-qr-code-scan"></i><span class="sidebar-label">Quét & In tem QR</span>
+        </a>
+        <a href="#inventory" class="nav-link" data-section="inventory">
+          <i class="bi bi-box-seam-fill"></i><span class="sidebar-label">Kho linh kiện</span>
+          <span class="badge bg-warning text-dark nav-badge" id="badgeLowStock">0</span>
+        </a>
+
+        <div class="sidebar-section-title">Tổ chức & Báo cáo</div>
+        <a href="#locations" class="nav-link" data-section="locations">
+          <i class="bi bi-building"></i><span class="sidebar-label">Phòng ban & Vị trí</span>
+        </a>
+        <a href="#people" class="nav-link" data-section="people">
+          <i class="bi bi-people-fill"></i><span class="sidebar-label">KTV & Nhà cung cấp</span>
+        </a>
+        <a href="#history" class="nav-link" data-section="history">
+          <i class="bi bi-clock-history"></i><span class="sidebar-label">Lịch sử bảo trì</span>
+        </a>
+        <a href="#reports" class="nav-link" data-section="reports">
+          <i class="bi bi-bar-chart-steps"></i><span class="sidebar-label">Báo cáo & Cài đặt</span>
+        </a>
+      </nav>
+
+      <div class="pt-3 mt-2 border-top border-secondary border-opacity-25">
+        <div class="d-flex align-items-center gap-2 px-1 sidebar-footer-text">
+          <div class="rounded-circle bg-primary text-white d-flex align-items-center justify-content-center fw-bold flex-shrink-0" style="width:34px;height:34px;font-size:0.82rem;" id="roleAvatar">AD</div>
+          <div class="overflow-hidden flex-grow-1">
+            <div class="small fw-semibold text-white text-truncate" id="roleDisplayName">Quản trị viên</div>
+            <div class="text-secondary" style="font-size:0.7rem;" id="roleDisplaySub">Toàn quyền hệ thống</div>
+          </div>
+        </div>
+        <div class="mt-2 sidebar-footer-text">
+          <button type="button" class="btn btn-outline-light btn-sm w-100" id="btnLogout">
+            <i class="bi bi-box-arrow-right me-1"></i> Đăng xuất
+          </button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- ==================== MAIN CONTENT ==================== -->
+    <div id="page-content-wrapper">
+      <!-- Topbar -->
+      <header class="topbar d-flex align-items-center gap-2 flex-wrap">
+        <button class="btn btn-sm btn-outline-secondary" id="btnToggleSidebar" title="Thu gọn / Mở rộng menu">
+          <i class="bi bi-layout-sidebar-inset"></i>
+        </button>
+        <div class="me-auto">
+          <div class="d-flex align-items-center gap-2">
+            <h1 class="h6 mb-0 fw-bold" id="pageTitle">Tổng quan hệ thống</h1>
+            <span class="badge rounded-pill bg-primary-subtle text-primary fs-xs d-none d-sm-inline" id="headerOrgBadge">Trung tâm Thiết bị</span>
+          </div>
+          <small class="text-muted fs-xs d-none d-md-block" id="pageSubtitle">Theo dõi sức khỏe tài sản, cảnh báo bảo trì & tiến độ sửa chữa theo thời gian thực</small>
+        </div>
+
+        <button class="cmd-trigger d-none d-lg-flex" id="btnOpenCmd">
+          <i class="bi bi-search"></i>
+          <span>Tìm nhanh thiết bị, phiếu...</span>
+          <span class="kbd-hint">Ctrl K</span>
+        </button>
+
+        <!-- Notification Bell -->
+        <div class="dropdown">
+          <button class="btn btn-sm btn-outline-secondary position-relative" data-bs-toggle="dropdown" aria-expanded="false" title="Trung tâm cảnh báo">
+            <i class="bi bi-bell-fill"></i>
+            <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger" id="notifCount" style="font-size:0.62rem;">0</span>
+          </button>
+          <div class="dropdown-menu dropdown-menu-end shadow-lg p-0" style="width: 340px; max-height: 420px; overflow-y: auto;">
+            <div class="px-3 py-2 border-bottom d-flex justify-content-between align-items-center">
+              <strong class="small">Cảnh báo thông minh</strong>
+              <span class="badge bg-danger-subtle text-danger fs-xs" id="notifHeaderBadge">0 mục</span>
+            </div>
+            <div id="notifDropdownList" class="p-2 d-flex flex-column gap-1"></div>
+          </div>
+        </div>
+
+        <span class="live-clock-pill d-none d-xl-inline" id="liveClockPill">--:--</span>
+        <button class="btn btn-sm btn-outline-secondary" id="btnOpenGuide" title="Hướng dẫn thuyết trình & tính năng nổi bật">
+          <i class="bi bi-question-circle-fill"></i>
+        </button>
+
+        <!-- Theme toggle -->
+        <button class="btn btn-sm btn-outline-secondary" id="btnThemeToggle" title="Chuyển chế độ Sáng / Tối">
+          <i class="bi bi-moon-stars-fill" id="themeIcon"></i>
+        </button>
+
+        <!-- Quick Actions -->
+        <button class="btn btn-sm btn-outline-primary" data-section-jump="qr" title="Quét QR">
+          <i class="bi bi-qr-code-scan me-1"></i><span class="d-none d-sm-inline">Quét QR</span>
+        </button>
+        <button class="btn btn-sm btn-danger" id="btnQuickReportIssue">
+          <i class="bi bi-exclamation-octagon me-1"></i><span class="d-none d-sm-inline">Báo hỏng</span>
+        </button>
+        <button class="btn btn-sm btn-primary role-admin-only" id="btnQuickAddDevice">
+          <i class="bi bi-plus-lg me-1"></i><span class="d-none d-md-inline">Thêm TB</span>
+        </button>
+      </header>
+
+      <main class="container-fluid p-3 p-lg-4 flex-grow-1">
+        <!-- ========== 1. DASHBOARD ========== -->
+        <section id="section-dashboard" class="content-section">
+          <div class="hero-banner mb-4 d-flex flex-wrap align-items-center justify-content-between gap-3">
+            <div>
+              <div class="badge bg-white bg-opacity-25 text-white mb-2 fs-xs"><i class="bi bi-shield-check me-1"></i>Hệ thống sẵn sàng • Chế độ dữ liệu: <span id="heroModeBadge">Local Demo</span></div>
+              <h2 class="h4 fw-bold mb-1" id="heroGreeting">Bảng điều khiển Bảo trì Thiết bị QR-CMMS Pro</h2>
+              <p class="mb-0 opacity-75 small">Quét mã QR để tra cứu tức thì hồ sơ, gửi báo hỏng 1 chạm, kéo thả phiếu Kanban và in tem hàng loạt.</p>
+            </div>
+            <div class="d-flex align-items-center gap-3 bg-white bg-opacity-10 rounded-4 px-3 py-2 border border-white border-opacity-25">
+              <div class="health-ring-wrap d-flex align-items-center justify-content-center" style="width:74px;height:74px;">
+                <svg viewBox="0 0 36 36" width="74" height="74">
+                  <path d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" fill="none" stroke="rgba(255,255,255,0.22)" stroke-width="3.6"/>
+                  <path id="heroHealthArc" stroke-dasharray="75, 100" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" fill="none" stroke="#34d399" stroke-width="3.6" stroke-linecap="round"/>
+                </svg>
+                <span class="position-absolute fw-bold small" id="heroHealthPct">0%</span>
+              </div>
+              <div>
+                <div class="fw-bold small">Độ sẵn sàng tài sản</div>
+                <div class="opacity-75 fs-xs" id="heroHealthSub">Hoạt động tốt / Tổng</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- KPI Row -->
+          <div class="row g-3 mb-4">
+            <div class="col-6 col-md-4 col-xl-2">
+              <div class="card stat-card h-100">
+                <div class="stat-accent-bar bg-primary"></div>
+                <div class="card-body d-flex justify-content-between align-items-center p-3">
+                  <div>
+                    <div class="text-muted fs-xs fw-semibold text-uppercase">Tổng TB</div>
+                    <div class="fs-3 fw-bold" id="kpiTotal">0</div>
+                  </div>
+                  <div class="stat-icon-box bg-primary-subtle text-primary"><i class="bi bi-cpu-fill"></i></div>
+                </div>
+              </div>
+            </div>
+            <div class="col-6 col-md-4 col-xl-2">
+              <div class="card stat-card h-100">
+                <div class="stat-accent-bar bg-success"></div>
+                <div class="card-body d-flex justify-content-between align-items-center p-3">
+                  <div>
+                    <div class="text-muted fs-xs fw-semibold text-uppercase">Hoạt động tốt</div>
+                    <div class="fs-3 fw-bold text-success" id="kpiActive">0</div>
+                  </div>
+                  <div class="stat-icon-box bg-success-subtle text-success"><i class="bi bi-check-circle-fill"></i></div>
+                </div>
+              </div>
+            </div>
+            <div class="col-6 col-md-4 col-xl-2">
+              <div class="card stat-card h-100">
+                <div class="stat-accent-bar bg-danger"></div>
+                <div class="card-body d-flex justify-content-between align-items-center p-3">
+                  <div>
+                    <div class="text-muted fs-xs fw-semibold text-uppercase">Phiếu đang mở</div>
+                    <div class="fs-3 fw-bold text-danger" id="kpiOpenWO">0</div>
+                  </div>
+                  <div class="stat-icon-box bg-danger-subtle text-danger"><i class="bi bi-exclamation-diamond-fill"></i></div>
+                </div>
+              </div>
+            </div>
+            <div class="col-6 col-md-4 col-xl-2">
+              <div class="card stat-card h-100">
+                <div class="stat-accent-bar bg-warning"></div>
+                <div class="card-body d-flex justify-content-between align-items-center p-3">
+                  <div>
+                    <div class="text-muted fs-xs fw-semibold text-uppercase">Quá hạn BT</div>
+                    <div class="fs-3 fw-bold text-warning" id="kpiOverdue">0</div>
+                  </div>
+                  <div class="stat-icon-box bg-warning-subtle text-warning"><i class="bi bi-alarm-fill"></i></div>
+                </div>
+              </div>
+            </div>
+            <div class="col-6 col-md-4 col-xl-2">
+              <div class="card stat-card h-100">
+                <div class="stat-accent-bar" style="background:#8b5cf6;"></div>
+                <div class="card-body d-flex justify-content-between align-items-center p-3">
+                  <div>
+                    <div class="text-muted fs-xs fw-semibold text-uppercase">Cảnh báo kho</div>
+                    <div class="fs-3 fw-bold" style="color:#8b5cf6;" id="kpiLowStock">0</div>
+                  </div>
+                  <div class="stat-icon-box" style="background:rgba(139,92,246,0.14);color:#8b5cf6;"><i class="bi bi-box-seam"></i></div>
+                </div>
+              </div>
+            </div>
+            <div class="col-6 col-md-4 col-xl-2">
+              <div class="card stat-card h-100">
+                <div class="stat-accent-bar bg-info"></div>
+                <div class="card-body d-flex justify-content-between align-items-center p-3">
+                  <div>
+                    <div class="text-muted fs-xs fw-semibold text-uppercase">Chi phí 2026</div>
+                    <div class="fs-5 fw-bold text-info" id="kpiYearCost">0₫</div>
+                  </div>
+                  <div class="stat-icon-box bg-info-subtle text-info"><i class="bi bi-cash-coin"></i></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Charts Row 1 -->
+          <div class="row g-3 mb-4">
+            <div class="col-12 col-xl-4">
+              <div class="card h-100">
+                <div class="card-header py-3 border-0 d-flex justify-content-between align-items-center">
+                  <h6 class="fw-bold mb-0"><i class="bi bi-pie-chart-fill me-2 text-primary"></i>Trạng thái thiết bị</h6>
+                  <span class="badge bg-light text-muted border fs-xs">5 trạng thái</span>
+                </div>
+                <div class="card-body pt-0" style="height:285px;"><canvas id="statusChart"></canvas></div>
+              </div>
+            </div>
+            <div class="col-12 col-xl-8">
+              <div class="card h-100">
+                <div class="card-header py-3 border-0 d-flex justify-content-between align-items-center">
+                  <h6 class="fw-bold mb-0"><i class="bi bi-graph-up-arrow me-2 text-primary"></i>Chi phí & số lượt bảo trì theo tháng</h6>
+                  <span class="badge bg-primary-subtle text-primary fs-xs">Năm 2026</span>
+                </div>
+                <div class="card-body pt-0" style="height:285px;"><canvas id="costTrendChart"></canvas></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Charts Row 2 -->
+          <div class="row g-3 mb-4">
+            <div class="col-12 col-lg-7">
+              <div class="card h-100">
+                <div class="card-header py-3 border-0">
+                  <h6 class="fw-bold mb-0"><i class="bi bi-building-fill me-2 text-info"></i>Phân bố thiết bị theo phòng / khu vực</h6>
+                </div>
+                <div class="card-body pt-0" style="height:260px;"><canvas id="locationChart"></canvas></div>
+              </div>
+            </div>
+            <div class="col-12 col-lg-5">
+              <div class="card h-100">
+                <div class="card-header py-3 border-0">
+                  <h6 class="fw-bold mb-0"><i class="bi bi-layers-fill me-2 text-success"></i>Cơ cấu loại hình bảo trì</h6>
+                </div>
+                <div class="card-body pt-0" style="height:260px;"><canvas id="typeChart"></canvas></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Alerts & Activity Feed -->
+          <div class="row g-3">
+            <div class="col-12 col-lg-7">
+              <div class="card h-100">
+                <div class="card-header py-3 d-flex justify-content-between align-items-center">
+                  <h6 class="fw-bold mb-0"><i class="bi bi-bell-fill me-2 text-danger"></i>Việc cần xử lý & Cảnh báo</h6>
+                  <button class="btn btn-sm btn-outline-primary py-0" data-section-jump="workorders">Mở Kanban</button>
+                </div>
+                <div class="card-body p-0">
+                  <div class="table-responsive">
+                    <table class="table table-hover mb-0 small">
+                      <thead>
+                        <tr><th>Mức độ</th><th>Thiết bị / Mã</th><th>Nội dung cảnh báo</th><th>Hạn</th><th class="text-end">Thao tác</th></tr>
+                      </thead>
+                      <tbody id="dashboardAlertsBody"></tbody>
+                    </table>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="col-12 col-lg-5">
+              <div class="card h-100">
+                <div class="card-header py-3 d-flex justify-content-between align-items-center">
+                  <h6 class="fw-bold mb-0"><i class="bi bi-activity me-2 text-primary"></i>Hoạt động gần đây</h6>
+                  <button class="btn btn-sm btn-link text-decoration-none p-0 fs-xs" data-section-jump="reports">Xem Audit Log</button>
+                </div>
+                <div class="card-body" style="max-height: 310px; overflow-y: auto;">
+                  <div class="timeline" id="dashboardTimeline"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ========== 2. DEVICES (ASSET REGISTRY) ========== -->
+        <section id="section-devices" class="content-section d-none">
+          <div class="card">
+            <div class="card-header py-3">
+              <div class="row g-2 align-items-center">
+                <div class="col-12 col-lg-4">
+                  <div class="input-group input-group-sm">
+                    <span class="input-group-text"><i class="bi bi-search"></i></span>
+                    <input type="text" id="devSearch" class="form-control" placeholder="Tìm mã, tên, hãng, model, serial, người giữ..." />
+                  </div>
+                </div>
+                <div class="col-6 col-md-3 col-lg-2">
+                  <select id="devFilterCat" class="form-select form-select-sm"><option value="">Tất cả danh mục</option></select>
+                </div>
+                <div class="col-6 col-md-3 col-lg-2">
+                  <select id="devFilterLoc" class="form-select form-select-sm"><option value="">Tất cả phòng/vị trí</option></select>
+                </div>
+                <div class="col-6 col-md-3 col-lg-2">
+                  <select id="devFilterStatus" class="form-select form-select-sm">
+                    <option value="">Tất cả trạng thái</option>
+                    <option value="Hoạt động tốt">Hoạt động tốt</option>
+                    <option value="Đang bảo trì">Đang bảo trì</option>
+                    <option value="Chờ linh kiện">Chờ linh kiện</option>
+                    <option value="Hư hỏng">Hư hỏng</option>
+                    <option value="Thanh lý">Thanh lý</option>
+                  </select>
+                </div>
+                <div class="col-6 col-md-3 col-lg-2 d-flex justify-content-end gap-1">
+                  <div class="btn-group btn-group-sm">
+                    <button class="btn btn-outline-secondary active" id="btnViewTable" title="Chế độ bảng"><i class="bi bi-list-ul"></i></button>
+                    <button class="btn btn-outline-secondary" id="btnViewGrid" title="Chế độ thẻ"><i class="bi bi-grid-3x3-gap"></i></button>
+                  </div>
+                  <button class="btn btn-success btn-sm" id="btnExportDevicesCSV" title="Xuất CSV"><i class="bi bi-file-earmark-spreadsheet"></i></button>
+                </div>
+              </div>
+              <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mt-2 pt-2 border-top small">
+                <div class="text-muted">Hiển thị <strong id="devShowingCount">0</strong> thiết bị <span id="selectedBatchInfo" class="ms-2 text-primary fw-semibold d-none"></span></div>
+                <div class="d-flex gap-2">
+                  <button class="btn btn-sm btn-outline-primary py-0 d-none" id="btnPrintSelectedQR"><i class="bi bi-printer me-1"></i>In tem QR đã chọn</button>
+                  <button class="btn btn-sm btn-primary py-0 role-admin-only" id="btnAddDeviceInPage"><i class="bi bi-plus-lg me-1"></i>Thêm thiết bị mới</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Table View -->
+            <div id="devicesTableWrap" class="table-responsive">
+              <table class="table table-hover mb-0 small">
+                <thead>
+                  <tr>
+                    <th style="width:36px;"><input type="checkbox" class="form-check-input" id="checkAllDevices" /></th>
+                    <th>Mã TB</th>
+                    <th>Thiết bị & Hãng/Model</th>
+                    <th>Vị trí</th>
+                    <th>Bảo hành</th>
+                    <th>Mức QT</th>
+                    <th>Sức khỏe</th>
+                    <th>Trạng thái</th>
+                    <th>BT tiếp theo</th>
+                    <th class="text-end">Thao tác</th>
+                  </tr>
+                </thead>
+                <tbody id="devicesTableBody"></tbody>
+              </table>
+            </div>
+
+            <!-- Grid View -->
+            <div id="devicesGridWrap" class="p-3 d-none">
+              <div class="row g-3" id="devicesGridBody"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ========== 3. WORK ORDERS (KANBAN & LIST) ========== -->
+        <section id="section-workorders" class="content-section d-none">
+          <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+            <div class="d-flex flex-wrap align-items-center gap-2">
+              <select id="woFilterPriority" class="form-select form-select-sm" style="width:auto;">
+                <option value="">Tất cả ưu tiên</option>
+                <option value="Khẩn cấp">Khẩn cấp</option>
+                <option value="Cao">Cao</option>
+                <option value="Trung bình">Trung bình</option>
+                <option value="Thấp">Thấp</option>
+              </select>
+              <select id="woFilterType" class="form-select form-select-sm" style="width:auto;">
+                <option value="">Tất cả loại phiếu</option>
+                <option value="Sửa chữa sự cố">Sửa chữa sự cố</option>
+                <option value="Bảo trì định kỳ">Bảo trì định kỳ</option>
+                <option value="Hiệu chuẩn">Hiệu chuẩn</option>
+                <option value="Nâng cấp">Nâng cấp</option>
+              </select>
+              <div class="btn-group btn-group-sm">
+                <button class="btn btn-outline-primary active" id="btnWOKanbanView"><i class="bi bi-kanban me-1"></i>Kanban</button>
+                <button class="btn btn-outline-primary" id="btnWOListView"><i class="bi bi-table me-1"></i>Danh sách</button>
+              </div>
+            </div>
+            <div class="d-flex gap-2">
+              <button class="btn btn-sm btn-outline-success role-tech-up" id="btnAutoGeneratePM"><i class="bi bi-magic me-1"></i>Sinh phiếu PM tự động</button>
+              <button class="btn btn-sm btn-primary" id="btnCreateWO"><i class="bi bi-plus-lg me-1"></i>Tạo phiếu mới</button>
+            </div>
+          </div>
+
+          <div id="woKanbanWrap" class="row g-3">
+            <div class="col-12 col-md-6 col-xl-3">
+              <div class="kanban-col" data-status="pending">
+                <div class="d-flex justify-content-between align-items-center pb-2 border-bottom">
+                  <span class="fw-bold small"><i class="bi bi-inbox-fill text-danger me-1"></i>Mới báo hỏng</span>
+                  <span class="badge bg-danger rounded-pill" id="cnt-pending">0</span>
+                </div>
+                <div class="d-flex flex-column gap-2 flex-grow-1" id="col-pending"></div>
+              </div>
+            </div>
+            <div class="col-12 col-md-6 col-xl-3">
+              <div class="kanban-col" data-status="in_progress">
+                <div class="d-flex justify-content-between align-items-center pb-2 border-bottom">
+                  <span class="fw-bold small"><i class="bi bi-wrench-adjustable-circle-fill text-primary me-1"></i>Đang xử lý</span>
+                  <span class="badge bg-primary rounded-pill" id="cnt-in_progress">0</span>
+                </div>
+                <div class="d-flex flex-column gap-2 flex-grow-1" id="col-in_progress"></div>
+              </div>
+            </div>
+            <div class="col-12 col-md-6 col-xl-3">
+              <div class="kanban-col" data-status="waiting_parts">
+                <div class="d-flex justify-content-between align-items-center pb-2 border-bottom">
+                  <span class="fw-bold small"><i class="bi bi-hourglass-split text-warning me-1"></i>Chờ linh kiện</span>
+                  <span class="badge bg-warning text-dark rounded-pill" id="cnt-waiting_parts">0</span>
+                </div>
+                <div class="d-flex flex-column gap-2 flex-grow-1" id="col-waiting_parts"></div>
+              </div>
+            </div>
+            <div class="col-12 col-md-6 col-xl-3">
+              <div class="kanban-col" data-status="completed">
+                <div class="d-flex justify-content-between align-items-center pb-2 border-bottom">
+                  <span class="fw-bold small"><i class="bi bi-check-circle-fill text-success me-1"></i>Hoàn thành</span>
+                  <span class="badge bg-success rounded-pill" id="cnt-completed">0</span>
+                </div>
+                <div class="d-flex flex-column gap-2 flex-grow-1" id="col-completed"></div>
+              </div>
+            </div>
+          </div>
+
+          <div id="woListWrap" class="card d-none">
+            <div class="table-responsive">
+              <table class="table table-hover mb-0 small">
+                <thead>
+                  <tr><th>Mã phiếu</th><th>Thiết bị</th><th>Tiêu đề</th><th>Loại</th><th>Ưu tiên</th><th>Phụ trách</th><th>Hạn</th><th>Trạng thái</th><th class="text-end">Thao tác</th></tr>
+                </thead>
+                <tbody id="woListBody"></tbody>
+              </table>
+            </div>
+          </div>
+          <div class="text-muted fs-xs mt-2"><i class="bi bi-hand-index-thumb me-1"></i>Mẹo: Bạn có thể kéo thả (drag & drop) thẻ phiếu giữa các cột để cập nhật tiến độ tức thì. Khi chuyển sang <strong>Hoàn thành</strong>, hệ thống sẽ tự động trừ tồn kho linh kiện và ghi nhật ký bảo trì!</div>
+        </section>
+
+        <!-- ========== 4. CALENDAR ========== -->
+        <section id="section-calendar" class="content-section d-none">
+          <div class="card">
+            <div class="card-header py-3 d-flex flex-wrap justify-content-between align-items-center gap-2">
+              <div class="d-flex align-items-center gap-2">
+                <button class="btn btn-sm btn-outline-secondary" id="btnCalPrev"><i class="bi bi-chevron-left"></i></button>
+                <h6 class="fw-bold mb-0 px-2" id="calMonthTitle">Tháng 12 / 2026</h6>
+                <button class="btn btn-sm btn-outline-secondary" id="btnCalNext"><i class="bi bi-chevron-right"></i></button>
+                <button class="btn btn-sm btn-outline-primary ms-2" id="btnCalToday">Hôm nay</button>
+              </div>
+              <div class="d-flex flex-wrap gap-2 fs-xs">
+                <span class="cal-chip pm-over">Quá hạn PM</span>
+                <span class="cal-chip pm-soon">Sắp đến hạn PM</span>
+                <span class="cal-chip pm-ok">Kế hoạch PM</span>
+                <span class="cal-chip wo-open">Hạn Phiếu WO</span>
+              </div>
+            </div>
+            <div class="card-body">
+              <div class="calendar-grid mb-1">
+                <div class="calendar-dow">CN</div><div class="calendar-dow">T2</div><div class="calendar-dow">T3</div>
+                <div class="calendar-dow">T4</div><div class="calendar-dow">T5</div><div class="calendar-dow">T6</div><div class="calendar-dow">T7</div>
+              </div>
+              <div class="calendar-grid" id="calendarGridBody"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ========== 5. QR SCANNER & LABEL STUDIO ========== -->
+        <section id="section-qr" class="content-section d-none">
+          <ul class="nav nav-pills mb-3 gap-2" role="tablist">
+            <li class="nav-item"><button class="nav-link active" data-bs-toggle="pill" data-bs-target="#tabScanQR"><i class="bi bi-camera-fill me-1"></i>Quét mã QR & Tra cứu</button></li>
+            <li class="nav-item"><button class="nav-link" data-bs-toggle="pill" data-bs-target="#tabLabelStudio" id="tabBtnLabelStudio"><i class="bi bi-printer-fill me-1"></i>Xưởng in tem QR hàng loạt</button></li>
+          </ul>
+          <div class="tab-content">
+            <div class="tab-pane fade show active" id="tabScanQR">
+              <div class="row g-4">
+                <div class="col-12 col-lg-6">
+                  <div class="card h-100">
+                    <div class="card-header py-3"><h6 class="fw-bold mb-0"><i class="bi bi-camera-video me-2 text-primary"></i>Quét Camera hoặc Tải ảnh QR</h6></div>
+                    <div class="card-body">
+                      <div id="qrReaderBox" class="rounded-3 border bg-light overflow-hidden d-flex align-items-center justify-content-center" style="min-height: 270px;">
+                        <div class="text-center text-muted p-4"><i class="bi bi-qr-code-scan display-4 d-block mb-2 opacity-50"></i>Nhấn "Bật Camera" hoặc chọn ảnh QR bên dưới</div>
+                      </div>
+                      <div class="d-flex flex-wrap gap-2 mt-3">
+                        <button class="btn btn-primary btn-sm" id="btnStartCamera"><i class="bi bi-play-fill me-1"></i>Bật Camera</button>
+                        <button class="btn btn-outline-danger btn-sm" id="btnStopCamera" disabled><i class="bi bi-stop-fill me-1"></i>Dừng</button>
+                        <label class="btn btn-outline-secondary btn-sm mb-0 cursor-pointer">
+                          <i class="bi bi-image me-1"></i>Tải ảnh QR lên
+                          <input type="file" id="qrImageFile" accept="image/*" hidden />
+                        </label>
+                      </div>
+                      <div class="form-check form-switch mt-3 small">
+                        <input class="form-check-input" type="checkbox" id="qrSoundToggle" checked />
+                        <label class="form-check-label" for="qrSoundToggle"><i class="bi bi-volume-up-fill me-1"></i>Phát âm thanh "bíp" khi quét thành công</label>
+                      </div>
+                      <div class="alert alert-info small mt-2 mb-0">
+                        <i class="bi bi-lightbulb-fill me-1"></i><strong>Mẹo:</strong> Khi mở file trực tiếp (<code>file://</code>), trình duyệt có thể chặn camera — bạn vẫn có thể dùng <strong>Tải ảnh QR lên</strong> (chụp từ điện thoại hoặc tải PNG từ Xưởng tem) để quét bình thường!
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                <div class="col-12 col-lg-6">
+                  <div class="card h-100">
+                    <div class="card-header py-3"><h6 class="fw-bold mb-0"><i class="bi bi-upc-scan me-2 text-primary"></i>Tra cứu nhanh & Thao tác sau quét</h6></div>
+                    <div class="card-body">
+                      <p class="small text-muted">Nhập mã thiết bị (VD: <code>TB-001</code>), số Serial hoặc dán nội dung URL/JSON quét được:</p>
+                      <div class="input-group mb-3">
+                        <input type="text" id="qrManualInput" class="form-control" placeholder="VD: TB-002 hoặc #device=TB-002" />
+                        <button class="btn btn-primary" id="btnQrManualLookup"><i class="bi bi-search me-1"></i>Truy xuất</button>
+                      </div>
+                      <div class="small fw-semibold text-muted mb-2">Chọn nhanh thiết bị:</div>
+                      <div class="d-flex flex-wrap gap-1 mb-3" id="qrQuickChips"></div>
+                      <hr />
+                      <div id="qrLookupResult">
+                        <div class="text-center text-muted py-4 small">Kết quả nhận diện mã QR sẽ xuất hiện tại đây kèm nút <strong>Xem hồ sơ</strong>, <strong>Báo hỏng nhanh</strong> và <strong>Cập nhật bảo trì</strong>.</div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="tab-pane fade" id="tabLabelStudio">
+              <div class="card mb-3">
+                <div class="card-body py-3">
+                  <div class="row g-3 align-items-end">
+                    <div class="col-12 col-md-3">
+                      <label class="form-label small fw-semibold mb-1">Kích thước tem A4</label>
+                      <select id="labelSizeSelect" class="form-select form-select-sm">
+                        <option value="sm">Nhỏ (4 tem / hàng)</option>
+                        <option value="md" selected>Vừa (3 tem / hàng)</option>
+                        <option value="lg">Lớn (2 tem / hàng)</option>
+                      </select>
+                    </div>
+                    <div class="col-12 col-md-5 d-flex flex-wrap gap-3 pb-1">
+                      <div class="form-check form-switch"><input class="form-check-input" type="checkbox" id="lblShowOrg" checked /><label class="form-check-label small">Tên đơn vị</label></div>
+                      <div class="form-check form-switch"><input class="form-check-input" type="checkbox" id="lblShowLoc" checked /><label class="form-check-label small">Vị trí</label></div>
+                      <div class="form-check form-switch"><input class="form-check-input" type="checkbox" id="lblShowSerial" checked /><label class="form-check-label small">Số Serial</label></div>
+                    </div>
+                    <div class="col-12 col-md-4 text-md-end d-flex gap-2 justify-content-md-end">
+                      <button class="btn btn-sm btn-outline-secondary" id="btnLabelSelectAll">Chọn tất cả</button>
+                      <button class="btn btn-sm btn-primary" id="btnPrintAllLabels"><i class="bi bi-printer-fill me-1"></i>In lưới tem QR</button>
+                    </div>
+                  </div>
+                  <div class="mt-3 pt-2 border-top d-flex flex-wrap gap-2" id="labelDeviceChecklist"></div>
+                </div>
+              </div>
+              <div class="card">
+                <div class="card-header py-2 d-flex justify-content-between align-items-center">
+                  <span class="small fw-bold">Xem trước trang in tem nhãn</span>
+                  <span class="badge bg-primary-subtle text-primary fs-xs" id="labelPreviewCount">0 tem</span>
+                </div>
+                <div class="card-body">
+                  <div id="labelGridPreview" class="label-grid-preview label-grid-md"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ========== 6. SPARE PARTS INVENTORY ========== -->
+        <section id="section-inventory" class="content-section d-none">
+          <div class="row g-3 mb-3">
+            <div class="col-12 col-md-4">
+              <div class="card stat-card"><div class="card-body p-3 d-flex justify-content-between align-items-center"><div><div class="text-muted fs-xs text-uppercase fw-semibold">Tổng mã vật tư</div><div class="fs-3 fw-bold" id="invTotalItems">0</div></div><div class="stat-icon-box bg-primary-subtle text-primary"><i class="bi bi-boxes"></i></div></div></div>
+            </div>
+            <div class="col-12 col-md-4">
+              <div class="card stat-card"><div class="card-body p-3 d-flex justify-content-between align-items-center"><div><div class="text-muted fs-xs text-uppercase fw-semibold">Sắp hết / Hết hàng</div><div class="fs-3 fw-bold text-danger" id="invLowItems">0</div></div><div class="stat-icon-box bg-danger-subtle text-danger"><i class="bi bi-exclamation-triangle-fill"></i></div></div></div>
+            </div>
+            <div class="col-12 col-md-4">
+              <div class="card stat-card"><div class="card-body p-3 d-flex justify-content-between align-items-center"><div><div class="text-muted fs-xs text-uppercase fw-semibold">Tổng giá trị tồn kho</div><div class="fs-4 fw-bold text-success" id="invTotalValue">0₫</div></div><div class="stat-icon-box bg-success-subtle text-success"><i class="bi bi-wallet2"></i></div></div></div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header py-3 d-flex flex-wrap gap-2 justify-content-between align-items-center">
+              <div class="input-group input-group-sm" style="max-width:340px;">
+                <span class="input-group-text"><i class="bi bi-search"></i></span>
+                <input type="text" id="invSearch" class="form-control" placeholder="Tìm mã, tên linh kiện, kệ kho..." />
+              </div>
+              <div class="d-flex gap-2">
+                <button class="btn btn-sm btn-outline-warning" id="btnPrintPR"><i class="bi bi-file-earmark-text me-1"></i>Phiếu đề xuất nhập kho</button>
+                <button class="btn btn-sm btn-outline-success" id="btnExportInvCSV"><i class="bi bi-download me-1"></i>Xuất CSV</button>
+                <button class="btn btn-sm btn-primary role-admin-only" id="btnAddPart"><i class="bi bi-plus-lg me-1"></i>Thêm linh kiện</button>
+              </div>
+            </div>
+            <div class="table-responsive">
+              <table class="table table-hover mb-0 small">
+                <thead>
+                  <tr><th>Mã LK</th><th>Tên linh kiện / Vật tư</th><th>Danh mục</th><th>Vị trí kệ</th><th>Tồn kho / Min</th><th>Đơn giá</th><th>Tình trạng</th><th class="text-end">Điều chỉnh</th></tr>
+                </thead>
+                <tbody id="inventoryTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ========== 7. LOCATIONS ========== -->
+        <section id="section-locations" class="content-section d-none">
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <div class="text-muted small">Tổng hợp thiết bị & giá trị tài sản theo từng phòng thực hành / văn phòng / xưởng.</div>
+            <button class="btn btn-sm btn-primary role-admin-only" id="btnAddLocation"><i class="bi bi-plus-lg me-1"></i>Thêm phòng / vị trí</button>
+          </div>
+          <div class="row g-3" id="locationsGrid"></div>
+        </section>
+
+        <!-- ========== 8. PEOPLE (TECHS & VENDORS) ========== -->
+        <section id="section-people" class="content-section d-none">
+          <div class="row g-4">
+            <div class="col-12 col-xl-6">
+              <div class="card h-100">
+                <div class="card-header py-3 d-flex justify-content-between align-items-center">
+                  <h6 class="fw-bold mb-0"><i class="bi bi-person-gear me-2 text-primary"></i>Đội ngũ Kỹ thuật viên</h6>
+                  <span class="badge bg-primary-subtle text-primary fs-xs" id="techCountBadge">0 nhân sự</span>
+                </div>
+                <div class="card-body d-flex flex-column gap-3" id="techListBody"></div>
+              </div>
+            </div>
+            <div class="col-12 col-xl-6">
+              <div class="card h-100">
+                <div class="card-header py-3 d-flex justify-content-between align-items-center">
+                  <h6 class="fw-bold mb-0"><i class="bi bi-truck me-2 text-info"></i>Nhà cung cấp & Đối tác bảo hành</h6>
+                  <button class="btn btn-sm btn-outline-primary py-0 role-admin-only" id="btnAddVendor"><i class="bi bi-plus-lg me-1"></i>Thêm NCC</button>
+                </div>
+                <div class="card-body d-flex flex-column gap-3" id="vendorListBody"></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ========== 9. MAINTENANCE HISTORY ========== -->
+        <section id="section-history" class="content-section d-none">
+          <div class="card">
+            <div class="card-header py-3 d-flex flex-wrap gap-2 justify-content-between align-items-center">
+              <div class="d-flex gap-2 flex-wrap">
+                <input type="text" id="logSearch" class="form-control form-control-sm" style="width:240px;" placeholder="Tìm mã TB, nội dung, KTV..." />
+                <select id="logTypeFilter" class="form-select form-select-sm" style="width:auto;">
+                  <option value="">Tất cả loại</option>
+                  <option value="Bảo trì định kỳ">Bảo trì định kỳ</option>
+                  <option value="Sửa chữa sự cố">Sửa chữa sự cố</option>
+                  <option value="Hiệu chuẩn">Hiệu chuẩn</option>
+                  <option value="Nâng cấp">Nâng cấp</option>
+                </select>
+              </div>
+              <div class="d-flex gap-2">
+                <button class="btn btn-sm btn-outline-success" id="btnExportLogsCSV"><i class="bi bi-download me-1"></i>Xuất CSV</button>
+                <button class="btn btn-sm btn-primary role-tech-up" id="btnAddLog"><i class="bi bi-plus-lg me-1"></i>Ghi nhận bảo trì</button>
+              </div>
+            </div>
+            <div class="table-responsive">
+              <table class="table table-hover mb-0 small">
+                <thead>
+                  <tr><th>Ngày</th><th>Mã TB</th><th>Thiết bị</th><th>Loại</th><th>Nội dung xử lý</th><th>Linh kiện</th><th>KTV</th><th>Downtime</th><th class="text-end">Chi phí</th><th>Sau BT</th></tr>
+                </thead>
+                <tbody id="logsTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ========== 10. REPORTS, AUDIT LOG & SETTINGS ========== -->
+        <section id="section-reports" class="content-section d-none">
+          <!-- KPI Metrics Row -->
+          <div class="row g-3 mb-4">
+            <div class="col-6 col-lg-3">
+              <div class="card h-100"><div class="card-body"><div class="text-muted fs-xs fw-semibold text-uppercase">MTTR (TB thời gian sửa)</div><div class="fs-3 fw-bold text-primary" id="repMTTR">0 giờ</div><small class="text-muted fs-xs">Trung bình mỗi lần gián đoạn</small></div></div>
+            </div>
+            <div class="col-6 col-lg-3">
+              <div class="card h-100"><div class="card-body"><div class="text-muted fs-xs fw-semibold text-uppercase">Tuân thủ SLA đúng hạn</div><div class="fs-3 fw-bold text-success" id="repSLA">0%</div><small class="text-muted fs-xs">Tỷ lệ phiếu hoàn thành ≤ hạn</small></div></div>
+            </div>
+            <div class="col-6 col-lg-3">
+              <div class="card h-100"><div class="card-body"><div class="text-muted fs-xs fw-semibold text-uppercase">Tỷ lệ chủ động (PM/CM)</div><div class="fs-3 fw-bold text-info" id="repPMRatio">0%</div><small class="text-muted fs-xs">Bảo trì định kỳ + Hiệu chuẩn</small></div></div>
+            </div>
+            <div class="col-6 col-lg-3">
+              <div class="card h-100"><div class="card-body"><div class="text-muted fs-xs fw-semibold text-uppercase">Tổng giá trị tài sản</div><div class="fs-4 fw-bold text-warning" id="repTotalAssetVal">0₫</div><small class="text-muted fs-xs">Tổng nguyên giá thiết bị</small></div></div>
+            </div>
+          </div>
+
+          <div class="row g-4 mb-4">
+            <div class="col-12 col-lg-7">
+              <div class="card h-100">
+                <div class="card-header py-3 d-flex justify-content-between align-items-center"><h6 class="fw-bold mb-0"><i class="bi bi-fire me-2 text-danger"></i>Top thiết bị tốn chi phí bảo trì nhất</h6><button class="btn btn-sm btn-outline-primary py-0" id="btnPrintExecReport"><i class="bi bi-printer me-1"></i>In báo cáo A4</button></div>
+                <div class="card-body" style="height:280px;"><canvas id="topCostChart"></canvas></div>
+              </div>
+            </div>
+            <div class="col-12 col-lg-5">
+              <div class="card h-100">
+                <div class="card-header py-3"><h6 class="fw-bold mb-0"><i class="bi bi-gear-fill me-2 text-primary"></i>Cài đặt hệ thống & Sao lưu</h6></div>
+                <div class="card-body">
+                  <form id="settingsForm" class="mb-3">
+                    <div class="mb-2">
+                      <label class="form-label fs-xs fw-semibold mb-1">Tên đơn vị / Trường / Doanh nghiệp</label>
+                      <input type="text" id="setOrgName" class="form-control form-control-sm" />
+                    </div>
+                    <div class="mb-2">
+                      <label class="form-label fs-xs fw-semibold mb-1">Dòng phụ đề (hiện trên tem QR & Sidebar)</label>
+                      <input type="text" id="setOrgSub" class="form-control form-control-sm" />
+                    </div>
+                    <div class="mb-2">
+                      <label class="form-label fs-xs fw-semibold mb-1">Chế độ lưu trữ</label>
+                      <select id="setApiMode" class="form-select form-select-sm">
+                        <option value="local">Local Demo (localStorage - chạy trực tiếp HTML)</option>
+                        <option value="php">PHP / MySQLi API (khi chạy trên XAMPP)</option>
+                      </select>
+                    </div>
+                    <button type="submit" class="btn btn-sm btn-primary w-100 role-admin-only"><i class="bi bi-save me-1"></i>Lưu cài đặt</button>
+                  </form>
+                  <hr />
+                  <div class="d-grid gap-2">
+                    <button class="btn btn-sm btn-outline-primary" id="btnBackupJSON"><i class="bi bi-cloud-download me-1"></i>Sao lưu toàn bộ dữ liệu (.JSON)</button>
+                    <label class="btn btn-sm btn-outline-secondary mb-0 cursor-pointer">
+                      <i class="bi bi-cloud-upload me-1"></i>Phục hồi từ file sao lưu (.JSON)
+                      <input type="file" id="restoreJsonInput" accept="application/json" hidden />
+                    </label>
+                    <button class="btn btn-sm btn-outline-danger role-admin-only" id="btnResetAllData"><i class="bi bi-arrow-counterclockwise me-1"></i>Khôi phục dữ liệu mẫu ban đầu</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header py-3 d-flex justify-content-between align-items-center">
+              <h6 class="fw-bold mb-0"><i class="bi bi-journal-code me-2 text-primary"></i>Nhật ký thao tác hệ thống (Audit Log)</h6>
+              <span class="badge bg-secondary fs-xs" id="auditCountBadge">0 bản ghi</span>
+            </div>
+            <div class="table-responsive" style="max-height:290px;overflow-y:auto;">
+              <table class="table table-hover mb-0 small">
+                <thead><tr><th>Thời gian</th><th>Người thực hiện</th><th>Hành động</th><th>Đối tượng</th><th>Chi tiết</th></tr></thead>
+                <tbody id="auditTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <footer class="px-4 py-2 border-top small text-muted d-flex flex-wrap justify-content-between gap-2">
+        <span><strong id="footerOrgName">QR-CMMS Pro v2</strong> — Hệ thống quản lý hồ sơ và bảo trì thiết bị bằng mã QR</span>
+        <span>Hỗ trợ HTML5 • Bootstrap 5 • Chart.js • QRCode • PHP/MySQLi</span>
+      </footer>
+    </div>
+  </div>
+
+  <!-- ==================== MODALS ==================== -->
+
+  <!-- Modal 1: Add/Edit Device -->
+  <div class="modal fade" id="deviceModal" tabindex="-1">
+    <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+      <div class="modal-content">
+        <form id="deviceForm">
+          <div class="modal-header">
+            <h5 class="modal-title fw-bold" id="deviceModalTitle">Thêm thiết bị mới</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+          </div>
+          <div class="modal-body">
+            <input type="hidden" id="editDevOriginalCode" />
+            <div class="row g-3">
+              <div class="col-md-4"><label class="form-label small fw-semibold">Mã thiết bị *</label><input id="fDevCode" class="form-control form-control-sm" placeholder="VD: TB-013" required /></div>
+              <div class="col-md-8"><label class="form-label small fw-semibold">Tên thiết bị *</label><input id="fDevName" class="form-control form-control-sm" required /></div>
+              <div class="col-md-4"><label class="form-label small fw-semibold">Danh mục</label>
+                <select id="fDevCat" class="form-select form-select-sm">
+                  <option>Máy tính</option><option>Máy chiếu</option><option>Thiết bị mạng</option>
+                  <option>Thiết bị đo</option><option>Máy in</option><option>Nguồn điện</option>
+                  <option>Thiết bị xưởng</option><option>Cơ điện</option><option>Khác</option>
+                </select>
+              </div>
+              <div class="col-md-4"><label class="form-label small fw-semibold">Hãng sản xuất</label><input id="fDevBrand" class="form-control form-control-sm" placeholder="VD: Dell, Epson..." /></div>
+              <div class="col-md-4"><label class="form-label small fw-semibold">Model</label><input id="fDevModel" class="form-control form-control-sm" /></div>
+              <div class="col-md-4"><label class="form-label small fw-semibold">Số Serial</label><input id="fDevSerial" class="form-control form-control-sm" /></div>
+              <div class="col-md-4"><label class="form-label small fw-semibold">Phòng / Vị trí</label><select id="fDevLoc" class="form-select form-select-sm"></select></div>
+              <div class="col-md-4"><label class="form-label small fw-semibold">Nhà cung cấp</label><select id="fDevVendor" class="form-select form-select-sm"></select></div>
+              <div class="col-md-4"><label class="form-label small fw-semibold">Người phụ trách</label><input id="fDevCustodian" class="form-control form-control-sm" /></div>
+              <div class="col-md-4"><label class="form-label small fw-semibold">Ngày mua / bàn giao</label><input type="date" id="fDevPurchase" class="form-control form-control-sm" /></div>
+              <div class="col-md-4"><label class="form-label small fw-semibold">Hạn bảo hành</label><input type="date" id="fDevWarranty" class="form-control form-control-sm" /></div>
+              <div class="col-md-4"><label class="form-label small fw-semibold">Nguyên giá (VNĐ)</label><input type="number" id="fDevPrice" class="form-control form-control-sm" min="0" value="0" /></div>
+              <div class="col-md-3"><label class="form-label small fw-semibold">Chu kỳ BT (ngày)</label><input type="number" id="fDevCycle" class="form-control form-control-sm" min="7" value="90" /></div>
+              <div class="col-md-3"><label class="form-label small fw-semibold">BT tiếp theo</label><input type="date" id="fDevNextMnt" class="form-control form-control-sm" /></div>
+              <div class="col-md-3"><label class="form-label small fw-semibold">Mức quan trọng</label>
+                <select id="fDevCrit" class="form-select form-select-sm"><option>Cao</option><option selected>Trung bình</option><option>Thấp</option></select>
+              </div>
+              <div class="col-md-3"><label class="form-label small fw-semibold">Trạng thái</label>
+                <select id="fDevStatus" class="form-select form-select-sm">
+                  <option>Hoạt động tốt</option><option>Đang bảo trì</option><option>Chờ linh kiện</option><option>Hư hỏng</option><option>Thanh lý</option>
+                </select>
+              </div>
+              <div class="col-md-8"><label class="form-label small fw-semibold">Thông số kỹ thuật</label><textarea id="fDevSpecs" class="form-control form-control-sm" rows="2"></textarea></div>
+              <div class="col-md-4"><label class="form-label small fw-semibold">Ảnh thiết bị (tùy chọn)</label><input type="file" id="fDevImage" accept="image/*" class="form-control form-control-sm" /><div id="fDevImgPreview" class="mt-1 small text-muted"></div></div>
+              <div class="col-12"><label class="form-label small fw-semibold">Ghi chú vận hành</label><input id="fDevNotes" class="form-control form-control-sm" /></div>
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-light btn-sm" data-bs-dismiss="modal">Hủy</button>
+            <button type="submit" class="btn btn-primary btn-sm"><i class="bi bi-save me-1"></i>Lưu hồ sơ thiết bị</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal 2: Device Detail (4-Tab Profile Drawer) -->
+  <div class="modal fade" id="deviceDetailModal" tabindex="-1">
+    <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
+      <div class="modal-content">
+        <div class="modal-header">
+          <div class="d-flex align-items-center gap-2">
+            <span class="badge bg-primary" id="detBadgeCode">TB-001</span>
+            <h5 class="modal-title fw-bold mb-0" id="detTitle">Tên thiết bị</h5>
+          </div>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body" id="deviceDetailBody"></div>
+        <div class="modal-footer justify-content-between">
+          <div class="d-flex gap-2">
+            <button class="btn btn-sm btn-outline-danger" id="detBtnReport"><i class="bi bi-exclamation-octagon me-1"></i>Báo hỏng thiết bị này</button>
+            <button class="btn btn-sm btn-outline-primary" id="detBtnPrintSingleQR"><i class="bi bi-printer me-1"></i>In tem QR</button>
+          </div>
+          <div class="d-flex gap-2">
+            <button class="btn btn-sm btn-outline-secondary role-admin-only" id="detBtnEdit"><i class="bi bi-pencil me-1"></i>Sửa hồ sơ</button>
+            <button class="btn btn-sm btn-primary role-tech-up" id="detBtnMaintain"><i class="bi bi-tools me-1"></i>Ghi nhận bảo trì</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal 3: Work Order Create / Edit -->
+  <div class="modal fade" id="woModal" tabindex="-1">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+      <div class="modal-content">
+        <form id="woForm">
+          <div class="modal-header">
+            <h5 class="modal-title fw-bold" id="woModalTitle">Tạo phiếu công việc / Báo hỏng</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+          </div>
+          <div class="modal-body">
+            <input type="hidden" id="editWOId" />
+            <div class="row g-3">
+              <div class="col-md-5"><label class="form-label small fw-semibold">Thiết bị *</label><select id="fWODev" class="form-select form-select-sm" required></select></div>
+              <div class="col-md-7"><label class="form-label small fw-semibold">Tiêu đề sự cố / công việc *</label><input id="fWOTitle" class="form-control form-control-sm" placeholder="VD: Máy chiếu không lên hình..." required /></div>
+              <div class="col-md-3"><label class="form-label small fw-semibold">Loại phiếu</label>
+                <select id="fWOType" class="form-select form-select-sm"><option>Sửa chữa sự cố</option><option>Bảo trì định kỳ</option><option>Hiệu chuẩn</option><option>Nâng cấp</option></select>
+              </div>
+              <div class="col-md-3"><label class="form-label small fw-semibold">Ưu tiên</label>
+                <select id="fWOPri" class="form-select form-select-sm"><option>Khẩn cấp</option><option>Cao</option><option selected>Trung bình</option><option>Thấp</option></select>
+              </div>
+              <div class="col-md-3"><label class="form-label small fw-semibold">Trạng thái</label>
+                <select id="fWOStatus" class="form-select form-select-sm">
+                  <option value="pending">Mới báo hỏng</option><option value="in_progress">Đang xử lý</option>
+                  <option value="waiting_parts">Chờ linh kiện</option><option value="completed">Hoàn thành</option>
+                </select>
+              </div>
+              <div class="col-md-3"><label class="form-label small fw-semibold">Hạn xử lý (SLA)</label><input type="date" id="fWODue" class="form-control form-control-sm" required /></div>
+              <div class="col-md-4"><label class="form-label small fw-semibold">Người báo cáo</label><input id="fWOReporter" class="form-control form-control-sm" placeholder="VD: Giáo vụ / Sinh viên..." /></div>
+              <div class="col-md-4"><label class="form-label small fw-semibold">Kỹ thuật viên phụ trách</label><select id="fWOAssign" class="form-select form-select-sm"></select></div>
+              <div class="col-md-4"><label class="form-label small fw-semibold">Chi phí nhân công (₫)</label><input type="number" id="fWOLabor" class="form-control form-control-sm" min="0" value="0" /></div>
+              <div class="col-md-8"><label class="form-label small fw-semibold">Linh kiện xuất kho (tự động trừ khi Hoàn thành)</label><select id="fWOPart" class="form-select form-select-sm"></select></div>
+              <div class="col-md-4"><label class="form-label small fw-semibold">Số lượng linh kiện</label><input type="number" id="fWOPartQty" class="form-control form-control-sm" min="0" value="0" /></div>
+              <div class="col-12"><label class="form-label small fw-semibold">Mô tả hiện tượng / yêu cầu</label><textarea id="fWODesc" class="form-control form-control-sm" rows="2"></textarea></div>
+              <div class="col-12"><label class="form-label small fw-semibold">Kết quả khắc phục / Phương án xử lý</label><textarea id="fWORes" class="form-control form-control-sm" rows="2"></textarea></div>
+            </div>
+          </div>
+          <div class="modal-footer justify-content-between">
+            <button type="button" class="btn btn-outline-secondary btn-sm d-none" id="btnPrintWOReport"><i class="bi bi-printer me-1"></i>In Biên bản A4</button>
+            <div class="d-flex gap-2 ms-auto">
+              <button type="button" class="btn btn-light btn-sm" data-bs-dismiss="modal">Hủy</button>
+              <button type="submit" class="btn btn-primary btn-sm"><i class="bi bi-check2-circle me-1"></i>Lưu phiếu công việc</button>
+            </div>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal 4: Maintenance Log -->
+  <div class="modal fade" id="logModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        <form id="logForm">
+          <div class="modal-header"><h5 class="modal-title fw-bold">Ghi nhận kiểm tra / bảo trì nhanh</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+          <div class="modal-body">
+            <div class="mb-2"><label class="form-label small fw-semibold">Thiết bị *</label><select id="fLogDev" class="form-select form-select-sm" required></select></div>
+            <div class="row g-2 mb-2">
+              <div class="col-6"><label class="form-label small fw-semibold">Ngày thực hiện *</label><input type="date" id="fLogDate" class="form-control form-control-sm" required /></div>
+              <div class="col-6"><label class="form-label small fw-semibold">Loại hình</label><select id="fLogType" class="form-select form-select-sm"><option>Bảo trì định kỳ</option><option>Sửa chữa sự cố</option><option>Hiệu chuẩn</option><option>Nâng cấp</option></select></div>
+            </div>
+            <div class="mb-2"><label class="form-label small fw-semibold">Nội dung xử lý *</label><textarea id="fLogContent" class="form-control form-control-sm" rows="2" required></textarea></div>
+            <div class="row g-2 mb-2">
+              <div class="col-6"><label class="form-label small fw-semibold">Linh kiện thay thế</label><input id="fLogParts" class="form-control form-control-sm" placeholder="VD: Keo MX-4" /></div>
+              <div class="col-6"><label class="form-label small fw-semibold">Kỹ thuật viên</label><select id="fLogTech" class="form-select form-select-sm"></select></div>
+            </div>
+            <div class="row g-2 mb-2">
+              <div class="col-6"><label class="form-label small fw-semibold">Thời gian dừng (giờ)</label><input type="number" step="0.5" min="0" id="fLogDown" class="form-control form-control-sm" value="1" /></div>
+              <div class="col-6"><label class="form-label small fw-semibold">Chi phí (₫)</label><input type="number" min="0" id="fLogCost" class="form-control form-control-sm" value="0" /></div>
+            </div>
+            <div class="row g-2">
+              <div class="col-6"><label class="form-label small fw-semibold">Trạng thái mới</label>
+                <select id="fLogStatus" class="form-select form-select-sm"><option>Hoạt động tốt</option><option>Đang bảo trì</option><option>Chờ linh kiện</option><option>Hư hỏng</option><option>Thanh lý</option></select>
+              </div>
+              <div class="col-6"><label class="form-label small fw-semibold">Lịch BT tiếp theo</label><input type="date" id="fLogNext" class="form-control form-control-sm" /></div>
+            </div>
+          </div>
+          <div class="modal-footer"><button type="button" class="btn btn-light btn-sm" data-bs-dismiss="modal">Hủy</button><button type="submit" class="btn btn-primary btn-sm">Lưu nhật ký</button></div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal 5: Spare Part -->
+  <div class="modal fade" id="partModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        <form id="partForm">
+          <div class="modal-header"><h5 class="modal-title fw-bold" id="partModalTitle">Thêm linh kiện / vật tư kho</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+          <div class="modal-body">
+            <input type="hidden" id="editPartOriginalCode" />
+            <div class="row g-2">
+              <div class="col-4"><label class="form-label small fw-semibold">Mã LK *</label><input id="fPartCode" class="form-control form-control-sm" placeholder="LK-FAN12" required /></div>
+              <div class="col-8"><label class="form-label small fw-semibold">Tên linh kiện *</label><input id="fPartName" class="form-control form-control-sm" required /></div>
+              <div class="col-4"><label class="form-label small fw-semibold">Danh mục</label><input id="fPartCat" class="form-control form-control-sm" value="Linh kiện" /></div>
+              <div class="col-4"><label class="form-label small fw-semibold">Đơn vị tính</label><input id="fPartUnit" class="form-control form-control-sm" value="Cái" /></div>
+              <div class="col-4"><label class="form-label small fw-semibold">Vị trí kệ</label><input id="fPartShelf" class="form-control form-control-sm" placeholder="Kệ A1-05" /></div>
+              <div class="col-4"><label class="form-label small fw-semibold">Tồn đầu kỳ</label><input type="number" id="fPartQty" class="form-control form-control-sm" min="0" value="5" /></div>
+              <div class="col-4"><label class="form-label small fw-semibold">Ngưỡng cảnh báo</label><input type="number" id="fPartMin" class="form-control form-control-sm" min="1" value="2" /></div>
+              <div class="col-4"><label class="form-label small fw-semibold">Đơn giá (₫)</label><input type="number" id="fPartPrice" class="form-control form-control-sm" min="0" value="0" /></div>
+            </div>
+          </div>
+          <div class="modal-footer"><button type="button" class="btn btn-light btn-sm" data-bs-dismiss="modal">Hủy</button><button type="submit" class="btn btn-primary btn-sm">Lưu linh kiện</button></div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal 6: Location / Vendor Simple Add -->
+  <div class="modal fade" id="locModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        <form id="locForm">
+          <div class="modal-header"><h5 class="modal-title fw-bold">Thêm phòng / vị trí mới</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+          <div class="modal-body">
+            <div class="row g-2">
+              <div class="col-4"><label class="form-label small fw-semibold">Mã phòng *</label><input id="fLocCode" class="form-control form-control-sm" placeholder="LAB-AI" required /></div>
+              <div class="col-8"><label class="form-label small fw-semibold">Tên phòng *</label><input id="fLocName" class="form-control form-control-sm" required /></div>
+              <div class="col-6"><label class="form-label small fw-semibold">Tòa nhà</label><input id="fLocBuild" class="form-control form-control-sm" value="Tòa A" /></div>
+              <div class="col-6"><label class="form-label small fw-semibold">Tầng</label><input id="fLocFloor" class="form-control form-control-sm" value="Tầng 1" /></div>
+              <div class="col-6"><label class="form-label small fw-semibold">Người quản lý</label><input id="fLocMgr" class="form-control form-control-sm" /></div>
+              <div class="col-6"><label class="form-label small fw-semibold">Số điện thoại</label><input id="fLocPhone" class="form-control form-control-sm" /></div>
+            </div>
+          </div>
+          <div class="modal-footer"><button type="button" class="btn btn-light btn-sm" data-bs-dismiss="modal">Hủy</button><button type="submit" class="btn btn-primary btn-sm">Lưu phòng</button></div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal fade" id="vendorModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        <form id="vendorForm">
+          <div class="modal-header"><h5 class="modal-title fw-bold">Thêm nhà cung cấp / đối tác</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+          <div class="modal-body">
+            <div class="row g-2">
+              <div class="col-4"><label class="form-label small fw-semibold">Mã NCC *</label><input id="fVenCode" class="form-control form-control-sm" placeholder="NCC-05" required /></div>
+              <div class="col-8"><label class="form-label small fw-semibold">Tên công ty *</label><input id="fVenName" class="form-control form-control-sm" required /></div>
+              <div class="col-6"><label class="form-label small fw-semibold">Chuyên môn</label><input id="fVenSpec" class="form-control form-control-sm" /></div>
+              <div class="col-6"><label class="form-label small fw-semibold">Người liên hệ</label><input id="fVenContact" class="form-control form-control-sm" /></div>
+              <div class="col-4"><label class="form-label small fw-semibold">Hotline</label><input id="fVenPhone" class="form-control form-control-sm" /></div>
+              <div class="col-5"><label class="form-label small fw-semibold">Email</label><input id="fVenEmail" class="form-control form-control-sm" /></div>
+              <div class="col-3"><label class="form-label small fw-semibold">SLA (giờ)</label><input type="number" id="fVenSLA" class="form-control form-control-sm" value="24" /></div>
+            </div>
+          </div>
+          <div class="modal-footer"><button type="button" class="btn btn-light btn-sm" data-bs-dismiss="modal">Hủy</button><button type="submit" class="btn btn-primary btn-sm">Lưu NCC</button></div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal 7: Command Palette (Ctrl + K) -->
+  <div class="modal fade" id="cmdModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content shadow-lg">
+        <div class="p-3 border-bottom">
+          <div class="input-group">
+            <span class="input-group-text border-0 bg-transparent"><i class="bi bi-search fs-5"></i></span>
+            <input type="text" id="cmdInput" class="form-control border-0 shadow-none" placeholder="Gõ tên/mã thiết bị, phiếu công việc, linh kiện hoặc chức năng..." />
+            <span class="kbd-hint align-self-center">ESC</span>
+          </div>
+        </div>
+        <div class="p-2" id="cmdResults" style="max-height:360px;overflow-y:auto;"></div>
+      </div>
+    </div>
+  </div>
+
+    <!-- Modal 8: Demo Guide / Điểm nổi bật -->
+  <div class="modal fade" id="guideModal" tabindex="-1">
+    <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title fw-bold"><i class="bi bi-stars text-warning me-2"></i>Cẩm nang Demo nhanh — QR-CMMS Pro v2</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body small">
+          <div class="row g-3">
+            <div class="col-md-6">
+              <div class="p-3 rounded-3 border bg-light h-100">
+                <h6 class="fw-bold text-primary"><i class="bi bi-1-circle me-1"></i>Tìm nhanh bằng Ctrl + K</h6>
+                <p class="mb-0 text-muted">Nhấn <code>Ctrl + K</code> ở bất kỳ trang nào để nhảy ngay tới thiết bị, phiếu công việc, linh kiện hoặc thao tác nhanh (Dark Mode, Báo hỏng, In tem...).</p>
+              </div>
+            </div>
+            <div class="col-md-6">
+              <div class="p-3 rounded-3 border bg-light h-100">
+                <h6 class="fw-bold text-success"><i class="bi bi-2-circle me-1"></i>Quét &amp; Tải ảnh QR không cần Camera</h6>
+                <p class="mb-0 text-muted">Mở một thiết bị → Tab <strong>Mã QR</strong> → <strong>Tải ảnh tem QR (.PNG)</strong>. Sau đó vào mục <strong>Quét &amp; In tem QR</strong> → <strong>Tải ảnh QR lên</strong> để test quét thật có âm báo "bíp" ngay trên máy tính!</p>
+              </div>
+            </div>
+            <div class="col-md-6">
+              <div class="p-3 rounded-3 border bg-light h-100">
+                <h6 class="fw-bold text-warning"><i class="bi bi-3-circle me-1"></i>Kéo thả Kanban tự động trừ kho</h6>
+                <p class="mb-0 text-muted">Tại <strong>Phiếu công việc</strong>, kéo 1 thẻ phiếu sang cột <strong>Hoàn thành</strong>: hệ thống tự trừ tồn kho linh kiện, cập nhật trạng thái thiết bị, cộng lịch sử bảo trì và đẩy ngày BT tiếp theo.</p>
+              </div>
+            </div>
+            <div class="col-md-6">
+              <div class="p-3 rounded-3 border bg-light h-100">
+                <h6 class="fw-bold text-danger"><i class="bi bi-4-circle me-1"></i>In ấn A4 chuẩn văn phòng</h6>
+                <p class="mb-0 text-muted">Hệ thống có 4 mẫu in A4: <strong>Lưới tem QR hàng loạt</strong> (S/M/L), <strong>Biên bản sửa chữa có chữ ký</strong>, <strong>Phiếu đề xuất nhập kho (PR)</strong> và <strong>Báo cáo KPI tổng hợp</strong>.</p>
+              </div>
+            </div>
+            <div class="col-md-6">
+              <div class="p-3 rounded-3 border bg-light h-100">
+                <h6 class="fw-bold text-info"><i class="bi bi-5-circle me-1"></i>Chuyển vai trò phân quyền (RBAC)</h6>
+                <p class="mb-0 text-muted">Dùng ô <strong>Vai trò</strong> góc dưới Sidebar để thử trải nghiệm <em>Admin</em>, <em>Kỹ thuật viên</em> và <em>Người xem / Báo hỏng</em> (ẩn nút xóa/sửa cấu hình tự động).</p>
+              </div>
+            </div>
+            <div class="col-md-6">
+              <div class="p-3 rounded-3 border bg-light h-100">
+                <h6 class="fw-bold" style="color:#8b5cf6;"><i class="bi bi-6-circle me-1"></i>Deep Link mã QR thật</h6>
+                <p class="mb-0 text-muted">Mỗi thiết bị có liên kết dạng <code>index.html#device=TB-001</code>. Mở trực tiếp đường dẫn đó là bật thẳng hồ sơ thiết bị như khi quét tem ngoài đời thật!</p>
+              </div>
+            </div>
+          </div>
+          <div class="alert alert-secondary mt-3 mb-0">
+            <i class="bi bi-keyboard me-1"></i><strong>Phím tắt nhanh:</strong> <code>Ctrl + K</code> Tìm nhanh • <code>ESC</code> Đóng cửa sổ tìm kiếm • Chuyển <strong>Dark Mode</strong> bằng nút mặt trăng trên thanh công cụ.
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-primary btn-sm" data-bs-dismiss="modal">Đã hiểu, bắt đầu trải nghiệm</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Dedicated Print Mount -->
+  <div id="printMount"></div>
+
+  <!-- Toast Container -->
+  <div class="toast-container position-fixed bottom-0 end-0 p-3" id="toastContainer"></div>
+
+  <!-- Libraries (CDN) -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+  <!-- App Modules (classic scripts so file:// works seamlessly!) -->
+  <script src="assets/js/data.js"></script>
+  <script src="assets/js/charts.js"></script>
+  <script src="assets/js/app.js"></script>
+  <script src="assets/js/login.js"></script>
+</body>
+</html>
